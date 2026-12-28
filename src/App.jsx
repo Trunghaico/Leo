@@ -280,11 +280,11 @@ export default function App() {
         >
           <button
             onClick={() => setActiveTab('profile')}
-            className="flex items-center gap-2.5 text-left"
+            className="flex items-center gap-3 text-left"
           >
-            <div className="w-10 h-10 rounded-full bg-white/20 border-2 border-pink-300/70 flex items-center justify-center text-xl shadow-inner relative">
+            <div className="w-12 h-12 rounded-full bg-sky-400/25 border-2 border-sky-300 boy-sparkle-ring flex items-center justify-center text-2xl shadow-inner relative">
               {activeBaby.avatar || '👶'}
-              <span className="absolute -top-1.5 -right-1 text-xs">🎀</span>
+              <span className="absolute -top-1.5 -right-1 text-xs animate-pulse">✨</span>
             </div>
             <div>
               <div className="font-bold text-base leading-tight flex items-center gap-1">

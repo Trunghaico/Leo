@@ -58,17 +58,26 @@ export default function App() {
   const [excelHandle, setExcelHandle] = useState(null);
   const [cloudReady, setCloudReady] = useState(false);
 
-  // Load initial data from Vercel Database (/api/data) if configured
+  // Load initial data from Vercel Database (/api/data) and sync when app regains focus
   useEffect(() => {
-    fetch('/api/data')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((res) => {
-        if (res?.configured && res?.data?.babies) {
-          setState(res.data);
-        }
-        setCloudReady(true);
-      })
-      .catch(() => setCloudReady(true));
+    const syncFromCloud = () => {
+      fetch('/api/data', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((res) => {
+          if (res?.configured && res?.data?.babies) {
+            setState(res.data);
+          }
+          setCloudReady(true);
+        })
+        .catch(() => setCloudReady(true));
+    };
+
+    syncFromCloud();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') syncFromCloud();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
   }, []);
 
   useEffect(() => {

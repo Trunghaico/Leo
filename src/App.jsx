@@ -56,6 +56,20 @@ export default function App() {
   const [editingActivity, setEditingActivity] = useState(null);
   const [defaultModalType, setDefaultModalType] = useState('bottle');
   const [excelHandle, setExcelHandle] = useState(null);
+  const [cloudReady, setCloudReady] = useState(false);
+
+  // Load initial data from Vercel Database (/api/data) if configured
+  useEffect(() => {
+    fetch('/api/data')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res) => {
+        if (res?.configured && res?.data?.babies) {
+          setState(res.data);
+        }
+        setCloudReady(true);
+      })
+      .catch(() => setCloudReady(true));
+  }, []);
 
   useEffect(() => {
     try {
@@ -66,7 +80,16 @@ export default function App() {
     if (excelHandle) {
       writeStateToHandle(excelHandle, state).catch(() => {});
     }
-  }, [state, excelHandle]);
+    if (!cloudReady) return;
+    const timer = setTimeout(() => {
+      fetch('/api/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state),
+      }).catch(() => {});
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [state, excelHandle, cloudReady]);
 
   const activeBaby = state.babies.find((b) => b.id === state.activeBabyId) || state.babies[0];
   const babyActivities = state.activities.filter((a) => a.babyId === activeBaby.id);

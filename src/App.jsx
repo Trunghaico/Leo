@@ -271,10 +271,13 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#f3e8ff] to-[#fce7f3] flex justify-center">
-      <div className="w-full max-w-md bg-gradient-to-b from-[#faf5ff] to-[#fdf2f8] min-h-screen flex flex-col relative shadow-2xl border-x border-purple-100">
-        {/* Top App Bar - Kuromi Style */}
-        <header className="bg-gradient-to-r from-[#2e1065] via-[#7e22ce] to-[#ec4899] text-white px-4 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-md rounded-b-3xl">
+    <div className="min-h-screen bg-gradient-to-b from-[#f3e8ff] to-[#fce7f3] flex justify-center overflow-x-hidden">
+      <div className="w-full max-w-md bg-gradient-to-b from-[#faf5ff] to-[#fdf2f8] min-h-screen flex flex-col relative shadow-2xl border-x border-purple-100 overflow-x-hidden">
+        {/* Top App Bar - Kuromi Style with iOS Safe Area */}
+        <header
+          className="bg-gradient-to-r from-[#2e1065] via-[#7e22ce] to-[#ec4899] text-white px-4 pb-3.5 flex items-center justify-between sticky top-0 z-30 shadow-md rounded-b-3xl"
+          style={{ paddingTop: 'max(0.9rem, env(safe-area-inset-top))' }}
+        >
           <button
             onClick={() => setActiveTab('profile')}
             className="flex items-center gap-2.5 text-left"
@@ -340,8 +343,11 @@ export default function App() {
           )}
         </main>
 
-        {/* Bottom Navigation */}
-        <nav className="fixed bottom-0 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-purple-100 flex items-center justify-around py-1.5 px-2 z-30 rounded-t-2xl shadow-[0_-4px_20px_rgba(147,51,234,0.08)]">
+        {/* Bottom Navigation with iOS Safe Area */}
+        <nav
+          className="fixed bottom-0 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-purple-100 flex items-center justify-around pt-1.5 px-2 z-30 rounded-t-2xl shadow-[0_-4px_20px_rgba(147,51,234,0.08)]"
+          style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
+        >
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;

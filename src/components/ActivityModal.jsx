@@ -115,7 +115,7 @@ export default function ActivityModal({ isOpen, onClose, onSave, onDelete, initi
         </div>
 
         {/* Body */}
-        <form onSubmit={(e) => handleSubmit(e, false)} className="p-5 space-y-4 overflow-y-auto">
+        <form onSubmit={(e) => handleSubmit(e, false)} className="p-5 space-y-4 overflow-y-auto text-base">
           {/* Timer quick start for new timer activities */}
           {meta.hasTimer && !initialActivity && (
             <button

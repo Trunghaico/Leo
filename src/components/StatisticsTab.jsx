@@ -159,13 +159,16 @@ export default function StatisticsTab({ activities }) {
                       </div>
                     )}
                     <div
-                      className="w-3 rounded-b-lg rounded-t-sm relative transition-all duration-500 shadow-xs"
+                      className="w-3.5 rounded-b-lg rounded-t-sm relative transition-all duration-500"
                       style={{
                         height: `${bottlePct}%`,
-                        minHeight: d.bottleMl > 0 ? '10px' : '3px',
+                        minHeight: d.bottleMl > 0 ? '12px' : '4px',
                         background: d.bottleMl > 0
-                          ? 'linear-gradient(90deg, #15803d 0%, #22c55e 45%, #16a34a 100%)'
+                          ? 'linear-gradient(90deg, #14532d 0%, #22c55e 40%, #4ade80 55%, #16a34a 100%)'
                           : '#e5e7eb',
+                        boxShadow: d.bottleMl > 0
+                          ? '2px 4px 8px rgba(22, 163, 74, 0.35), inset -2px 0 3px rgba(0,0,0,0.2)'
+                          : 'none',
                       }}
                       title={`Sữa công thức: ${d.bottleMl}ml / 1500ml`}
                     >
@@ -188,13 +191,16 @@ export default function StatisticsTab({ activities }) {
                       </div>
                     )}
                     <div
-                      className="w-3 rounded-b-lg rounded-t-sm relative transition-all duration-500 shadow-xs"
+                      className="w-3.5 rounded-b-lg rounded-t-sm relative transition-all duration-500"
                       style={{
                         height: `${breastPct}%`,
-                        minHeight: d.breastMl > 0 ? '10px' : '3px',
+                        minHeight: d.breastMl > 0 ? '12px' : '4px',
                         background: d.breastMl > 0
-                          ? 'linear-gradient(90deg, #be185d 0%, #f472b6 45%, #d83a7c 100%)'
+                          ? 'linear-gradient(90deg, #9d174d 0%, #ec4899 40%, #f9a8d4 55%, #d83a7c 100%)'
                           : '#e5e7eb',
+                        boxShadow: d.breastMl > 0
+                          ? '2px 4px 8px rgba(216, 58, 124, 0.35), inset -2px 0 3px rgba(0,0,0,0.2)'
+                          : 'none',
                       }}
                       title={`Sữa mẹ: ${d.breastMl}ml / 1500ml (${d.breastCount} cữ)`}
                     >
@@ -239,13 +245,16 @@ export default function StatisticsTab({ activities }) {
                       </div>
                     )}
                     <div
-                      className="w-4 rounded-b-lg rounded-t-sm relative transition-all duration-500 shadow-xs"
+                      className="w-4.5 rounded-b-lg rounded-t-sm relative transition-all duration-500"
                       style={{
                         height: `${sleepPct}%`,
-                        minHeight: d.sleepHours > 0 ? '10px' : '3px',
+                        minHeight: d.sleepHours > 0 ? '12px' : '4px',
                         background: d.sleepHours > 0
-                          ? 'linear-gradient(90deg, #a855f7 0%, #d8b4fe 45%, #c084fc 100%)'
+                          ? 'linear-gradient(90deg, #7e22ce 0%, #a855f7 40%, #e9d5ff 55%, #c084fc 100%)'
                           : '#e5e7eb',
+                        boxShadow: d.sleepHours > 0
+                          ? '2px 4px 8px rgba(168, 85, 247, 0.35), inset -2px 0 3px rgba(0,0,0,0.2)'
+                          : 'none',
                       }}
                       title={`Ngủ: ${d.sleepHours} giờ`}
                     >

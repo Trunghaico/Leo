@@ -103,14 +103,17 @@ export default function TimelineTab({
                 className="flex flex-col items-center min-w-[66px] group active:scale-95 transition-transform"
               >
                 <div
-                  className={`w-12 h-12 rounded-full flex items-center justify-center text-white shadow-sm relative ${
+                  className={`w-13 h-13 rounded-full flex items-center justify-center text-white relative transition-transform duration-200 group-hover:-translate-y-0.5 ${
                     isRunning ? 'ring-4 ring-pink-200 animate-pulse' : ''
                   }`}
-                  style={{ backgroundColor: meta.color }}
+                  style={{
+                    background: `radial-gradient(circle at 32% 24%, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 55%), ${meta.color}`,
+                    boxShadow: `0 7px 14px -3px ${meta.color}80, inset 0 2px 4px rgba(255,255,255,0.6), inset 0 -4px 6px rgba(0,0,0,0.22)`,
+                  }}
                 >
-                  <ActivityIcon type={typeId} size={22} />
-                  <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-white text-gray-700 shadow flex items-center justify-center">
-                    <Plus size={10} strokeWidth={3} />
+                  <ActivityIcon type={typeId} size={24} className="drop-shadow-[0_2px_2px_rgba(0,0,0,0.25)]" />
+                  <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-white text-gray-700 shadow-md border border-gray-100 flex items-center justify-center">
+                    <Plus size={11} strokeWidth={3} />
                   </span>
                 </div>
                 <span className="text-[11px] font-semibold text-gray-700 mt-1.5 leading-tight">

@@ -1,7 +1,38 @@
 import React, { useState } from 'react';
 import { Plus, Trash2, Ruler, Weight, CircleDot } from 'lucide-react';
+import { calculateAge } from '../data/models';
 
-export default function GrowthTab({ records, onAddRecord, onDeleteRecord }) {
+// Chuẩn trung bình WHO (0 - 12+ tháng)
+const WHO_STANDARDS = {
+  boy: [
+    { m: 0, w: 3.3, h: 49.9 }, { m: 1, w: 4.5, h: 54.7 }, { m: 2, w: 5.6, h: 58.4 },
+    { m: 3, w: 6.4, h: 61.4 }, { m: 4, w: 7.0, h: 63.9 }, { m: 5, w: 7.5, h: 65.9 },
+    { m: 6, w: 7.9, h: 67.6 }, { m: 7, w: 8.3, h: 69.2 }, { m: 8, w: 8.6, h: 70.6 },
+    { m: 9, w: 8.9, h: 72.0 }, { m: 10, w: 9.2, h: 73.3 }, { m: 11, w: 9.4, h: 74.5 },
+    { m: 12, w: 9.6, h: 75.7 }, { m: 15, w: 10.3, h: 79.1 }, { m: 18, w: 10.9, h: 82.3 },
+    { m: 24, w: 12.2, h: 87.8 },
+  ],
+  girl: [
+    { m: 0, w: 3.2, h: 49.1 }, { m: 1, w: 4.2, h: 53.7 }, { m: 2, w: 5.1, h: 57.1 },
+    { m: 3, w: 5.8, h: 59.8 }, { m: 4, w: 6.4, h: 62.1 }, { m: 5, w: 6.9, h: 64.0 },
+    { m: 6, w: 7.3, h: 65.7 }, { m: 7, w: 7.6, h: 67.3 }, { m: 8, w: 7.9, h: 68.7 },
+    { m: 9, w: 8.2, h: 70.1 }, { m: 10, w: 8.5, h: 71.5 }, { m: 11, w: 8.7, h: 72.8 },
+    { m: 12, w: 8.9, h: 74.0 }, { m: 15, w: 9.6, h: 77.5 }, { m: 18, w: 10.2, h: 80.7 },
+    { m: 24, w: 11.5, h: 86.4 },
+  ],
+};
+
+function getWhoStandard(gender, birthDate) {
+  if (!birthDate) return null;
+  const diffDays = Math.max(0, (Date.now() - new Date(birthDate).getTime()) / (1000 * 60 * 60 * 24));
+  const months = Math.round(diffDays / 30.4375);
+  const list = WHO_STANDARDS[gender === 'boy' ? 'boy' : 'girl'];
+  return list.reduce((prev, curr) =>
+    Math.abs(curr.m - months) < Math.abs(prev.m - months) ? curr : prev
+  );
+}
+
+export default function GrowthTab({ baby, records, onAddRecord, onDeleteRecord }) {
   const [showForm, setShowForm] = useState(false);
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [weight, setWeight] = useState('');
@@ -11,6 +42,7 @@ export default function GrowthTab({ records, onAddRecord, onDeleteRecord }) {
 
   const sorted = [...records].sort((a, b) => new Date(a.date) - new Date(b.date));
   const latest = sorted[sorted.length - 1];
+  const whoStd = getWhoStandard(baby?.gender, baby?.birthDate);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -140,6 +172,59 @@ export default function GrowthTab({ records, onAddRecord, onDeleteRecord }) {
             </button>
           </div>
         </form>
+      )}
+
+      {/* So sánh tăng trưởng thực tế với chuẩn WHO theo tháng tuổi */}
+      {latest && whoStd && (
+        <div className="bg-white rounded-3xl p-4 border border-purple-100 shadow-xs space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-gray-800">So sánh với chuẩn WHO</h3>
+              <p className="text-[11px] text-purple-600 font-medium">
+                Tuổi thực tế: {calculateAge(baby?.birthDate)}
+              </p>
+            </div>
+            <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-purple-50 text-purple-700">
+              Mốc {whoStd.m} tháng
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            {latest.weight && (() => {
+              const diff = (latest.weight - whoStd.w).toFixed(1);
+              const pct = Math.round((latest.weight / whoStd.w) * 100);
+              const isOk = pct >= 85 && pct <= 115;
+              return (
+                <div className="bg-emerald-50/70 rounded-2xl p-3 border border-emerald-100">
+                  <div className="text-[11px] text-gray-500 font-medium">Cân nặng vs Chuẩn</div>
+                  <div className="text-base font-extrabold text-gray-800 mt-0.5">
+                    {latest.weight} kg <span className="text-xs font-normal text-gray-400">/ {whoStd.w} kg</span>
+                  </div>
+                  <div className={`text-[11px] font-bold mt-1 ${isOk ? 'text-emerald-600' : 'text-amber-600'}`}>
+                    {diff >= 0 ? `+${diff}` : diff} kg ({pct}% chuẩn)
+                  </div>
+                </div>
+              );
+            })()}
+
+            {latest.height && (() => {
+              const diff = (latest.height - whoStd.h).toFixed(1);
+              const pct = Math.round((latest.height / whoStd.h) * 100);
+              const isOk = pct >= 92 && pct <= 108;
+              return (
+                <div className="bg-sky-50/70 rounded-2xl p-3 border border-sky-100">
+                  <div className="text-[11px] text-gray-500 font-medium">Chiều cao vs Chuẩn</div>
+                  <div className="text-base font-extrabold text-gray-800 mt-0.5">
+                    {latest.height} cm <span className="text-xs font-normal text-gray-400">/ {whoStd.h} cm</span>
+                  </div>
+                  <div className={`text-[11px] font-bold mt-1 ${isOk ? 'text-sky-600' : 'text-amber-600'}`}>
+                    {diff >= 0 ? `+${diff}` : diff} cm ({pct}% chuẩn)
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </div>
       )}
 
       {/* Bảng chuẩn WHO Trẻ 1 tuổi theo hình mẫu */}

@@ -314,6 +314,7 @@ export default function App() {
           {activeTab === 'stats' && <StatisticsTab activities={babyActivities} />}
           {activeTab === 'growth' && (
             <GrowthTab
+              baby={activeBaby}
               records={babyGrowth}
               onAddRecord={handleAddGrowth}
               onDeleteRecord={handleDeleteGrowth}

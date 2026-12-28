@@ -234,12 +234,15 @@ export default function TimelineTab({
                 }`}
               >
                 <div className="flex items-start gap-3">
-                  {/* Left Icon */}
+                  {/* Left Icon 3D */}
                   <div
-                    className="w-10 h-10 rounded-full flex items-center justify-center text-white shrink-0 mt-0.5"
-                    style={{ backgroundColor: meta.color }}
+                    className="w-11 h-11 rounded-full flex items-center justify-center text-white shrink-0 mt-0.5"
+                    style={{
+                      background: `radial-gradient(circle at 32% 24%, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 55%), ${meta.color}`,
+                      boxShadow: `0 6px 12px -2px ${meta.color}70, inset 0 2px 4px rgba(255,255,255,0.55), inset 0 -3px 5px rgba(0,0,0,0.22)`,
+                    }}
                   >
-                    <ActivityIcon type={act.type} size={18} />
+                    <ActivityIcon type={act.type} size={20} className="drop-shadow-[0_2px_2px_rgba(0,0,0,0.25)]" />
                   </div>
 
                   {/* Content */}
@@ -247,9 +250,6 @@ export default function TimelineTab({
                     <div className="flex items-center justify-between gap-2">
                       <div className="text-xs font-semibold text-gray-500">
                         {formatTime(act.startTime)}
-                        {act.endTime && !act.isRunning && act.endTime !== act.startTime
-                          ? ` - ${formatTime(act.endTime)}`
-                          : ''}
                         {act.isRunning && (
                           <span className="ml-1.5 text-pink-600 font-bold">• Đang diễn ra</span>
                         )}

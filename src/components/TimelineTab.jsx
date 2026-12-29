@@ -254,7 +254,7 @@ export default function TimelineTab({
                           <span className="ml-1.5 text-pink-600 font-bold">• Đang diễn ra</span>
                         )}
                       </div>
-                      {durationMs > 0 && (
+                      {durationMs > 0 && meta.hasTimer && (
                         <span className="text-xs font-bold text-gray-700 bg-gray-100 px-2 py-0.5 rounded-full">
                           {formatDuration(durationMs)}
                         </span>

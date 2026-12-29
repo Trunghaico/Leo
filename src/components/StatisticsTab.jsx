@@ -61,7 +61,7 @@ export default function StatisticsTab({ activities }) {
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold text-gray-800">Thống kê & Biểu đồ</h2>
         <div className="flex bg-white rounded-xl p-1 border border-gray-200 text-xs font-semibold">
-          {[7, 14, 30].map((r) => (
+          {[1, 7, 30].map((r) => (
             <button
               key={r}
               onClick={() => setRangeDays(r)}

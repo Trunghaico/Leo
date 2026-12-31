@@ -56,7 +56,7 @@ export default function App() {
   const [editingActivity, setEditingActivity] = useState(null);
   const [defaultModalType, setDefaultModalType] = useState('bottle');
   const [excelHandle, setExcelHandle] = useState(null);
-  const [cloudReady, setCloudReady] = useState(false);
+  const isUserActionRef = React.useRef(false);
 
   // Load initial data from Vercel Database (/api/data) and sync when app regains focus
   useEffect(() => {
@@ -65,11 +65,11 @@ export default function App() {
         .then((r) => (r.ok ? r.json() : null))
         .then((res) => {
           if (res?.configured && res?.data?.babies) {
+            isUserActionRef.current = false;
             setState(res.data);
           }
-          setCloudReady(true);
         })
-        .catch(() => setCloudReady(true));
+        .catch(() => {});
     };
 
     syncFromCloud();
@@ -89,16 +89,23 @@ export default function App() {
     if (excelHandle) {
       writeStateToHandle(excelHandle, state).catch(() => {});
     }
-    if (!cloudReady) return;
+    // Chỉ đồng bộ lên Cloud khi người dùng thực sự thao tác, tránh ghi đè dữ liệu mặc định lên server
+    if (!isUserActionRef.current) return;
+    isUserActionRef.current = false;
     const timer = setTimeout(() => {
       fetch('/api/data', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(state),
       }).catch(() => {});
-    }, 500);
+    }, 300);
     return () => clearTimeout(timer);
-  }, [state, excelHandle, cloudReady]);
+  }, [state, excelHandle]);
+
+  const updateState = (updater) => {
+    isUserActionRef.current = true;
+    setState(updater);
+  };
 
   const activeBaby = state.babies.find((b) => b.id === state.activeBabyId) || state.babies[0];
   const babyActivities = state.activities.filter((a) => a.babyId === activeBaby.id);
@@ -118,7 +125,7 @@ export default function App() {
   };
 
   const handleSaveActivity = (data) => {
-    setState((prev) => {
+    updateState((prev) => {
       if (data.id) {
         return {
           ...prev,
@@ -138,14 +145,14 @@ export default function App() {
   };
 
   const handleDeleteActivity = (id) => {
-    setState((prev) => ({
+    updateState((prev) => ({
       ...prev,
       activities: prev.activities.filter((a) => a.id !== id),
     }));
   };
 
   const handleStopTimer = (id) => {
-    setState((prev) => ({
+    updateState((prev) => ({
       ...prev,
       activities: prev.activities.map((a) =>
         a.id === id ? { ...a, isRunning: false, endTime: Date.now() } : a
@@ -154,35 +161,35 @@ export default function App() {
   };
 
   const handleAddGrowth = (record) => {
-    setState((prev) => ({
+    updateState((prev) => ({
       ...prev,
       growth: [...prev.growth, { ...record, id: `gr-${Date.now()}`, babyId: activeBaby.id }],
     }));
   };
 
   const handleDeleteGrowth = (id) => {
-    setState((prev) => ({
+    updateState((prev) => ({
       ...prev,
       growth: prev.growth.filter((g) => g.id !== id),
     }));
   };
 
   const handleAddReminder = (rem) => {
-    setState((prev) => ({
+    updateState((prev) => ({
       ...prev,
       reminders: [...prev.reminders, { ...rem, id: `rem-${Date.now()}`, babyId: activeBaby.id }],
     }));
   };
 
   const handleToggleReminder = (id) => {
-    setState((prev) => ({
+    updateState((prev) => ({
       ...prev,
       reminders: prev.reminders.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r)),
     }));
   };
 
   const handleDeleteReminder = (id) => {
-    setState((prev) => ({
+    updateState((prev) => ({
       ...prev,
       reminders: prev.reminders.filter((r) => r.id !== id),
     }));
@@ -190,7 +197,7 @@ export default function App() {
 
   const handleAddBaby = (baby) => {
     const newBaby = { ...baby, id: `baby-${Date.now()}` };
-    setState((prev) => ({
+    updateState((prev) => ({
       ...prev,
       babies: [...prev.babies, newBaby],
       activeBabyId: newBaby.id,
@@ -198,7 +205,7 @@ export default function App() {
   };
 
   const handleDeleteBaby = (id) => {
-    setState((prev) => {
+    updateState((prev) => {
       if (prev.babies.length <= 1) return prev;
       const remaining = prev.babies.filter((b) => b.id !== id);
       return {
@@ -332,7 +339,7 @@ export default function App() {
             <ProfileTab
               babies={state.babies}
               activeBabyId={activeBaby.id}
-              onSelectBaby={(id) => setState((prev) => ({ ...prev, activeBabyId: id }))}
+              onSelectBaby={(id) => updateState((prev) => ({ ...prev, activeBabyId: id }))}
               onAddBaby={handleAddBaby}
               onDeleteBaby={handleDeleteBaby}
               onExportData={handleExportData}
